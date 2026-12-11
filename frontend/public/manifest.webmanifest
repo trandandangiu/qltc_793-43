@@ -1,0 +1,18 @@
+{
+  "name": "Family — Quản lý Thu Chi & Tòa Nhà",
+  "short_name": "Family",
+  "description": "Quản lý thu chi, điện nước tòa nhà và chi phí cố định thân thiện trên iOS",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f0f9ff",
+  "theme_color": "#0284c7",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/app-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

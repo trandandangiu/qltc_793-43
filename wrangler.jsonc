@@ -1,0 +1,25 @@
+{
+  "name": "quan-ly-thu-chi",
+  "main": "worker/src/index.ts",
+  "compatibility_date": "2025-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "./frontend/dist",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "quan-ly-thu-chi-db",
+      "database_id": "ef4f6192-1a58-4e77-8a7c-d81f38f2a276",
+      "migrations_dir": "worker/migrations"
+    }
+  ],
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  }
+}

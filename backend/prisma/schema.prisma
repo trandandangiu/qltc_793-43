@@ -1,0 +1,165 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum BillStatus {
+  UNPAID
+  PAID
+}
+
+enum TransactionType {
+  INCOME
+  EXPENSE
+}
+
+enum FinanceScope {
+  BUILDING
+  PERSONAL
+}
+
+enum FixedExpenseStatus {
+  PENDING
+  PAID
+  OVERDUE
+}
+
+model PropertySetting {
+  id                  Int      @id @default(1)
+  buildingName        String   @default("Tòa nhà 793/43 Trần Xuân Soạn")
+  address             String   @default("793/43 Trần Xuân Soạn, P. Tân Hưng, Q.7")
+  defaultElectricRate Float    @default(4000)
+  bankCode            String   @default("VCB")
+  bankName            String   @default("Vietcombank (VCB)")
+  bankAccountNumber   String   @default("9827777721")
+  bankAccountHolder   String   @default("TRAN HUYNH MINH TRI")
+  qrMode              String   @default("DYNAMIC")
+  customQrImage       String   @default("")
+  updatedAt           DateTime @updatedAt
+}
+
+model Unit {
+  id                  Int        @id @default(autoincrement())
+  code                String     @unique
+  name                String
+  sortOrder           Int        @default(0)
+  tenantName          String     @default("")
+  defaultRent         Float      @default(0)
+  defaultWater        Float      @default(0)
+  defaultTrash        Float      @default(0)
+  defaultElevator     Float      @default(0)
+  defaultOther        Float      @default(0)
+  isActive            Boolean    @default(true)
+  createdAt           DateTime   @default(now())
+  updatedAt           DateTime   @updatedAt
+  bills               UnitBill[]
+}
+
+model BillingCycle {
+  id                Int        @id @default(autoincrement())
+  year              Int
+  month             Int
+  actualElectricBill Float     @default(0)
+  actualWaterBill   Float      @default(0)
+  actualServiceBill Float      @default(0)
+  note              String     @default("")
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
+  unitBills         UnitBill[]
+
+  @@unique([year, month])
+  @@index([year, month])
+}
+
+model UnitBill {
+  id               Int          @id @default(autoincrement())
+  cycleId          Int
+  unitId           Int
+  tenantName       String       @default("")
+  oldElectricIndex Float        @default(0)
+  newElectricIndex Float        @default(0)
+  kwhUsed          Float        @default(0)
+  electricRate     Float        @default(4000)
+  electricCost     Float        @default(0)
+  waterCost        Float        @default(0)
+  trashCost        Float        @default(0)
+  elevatorCost     Float        @default(0)
+  otherCost        Float        @default(0)
+  rentCost         Float        @default(0)
+  totalAmount      Float        @default(0)
+  rentPaid         Boolean      @default(false)
+  utilityPaid      Boolean      @default(false)
+  status           BillStatus   @default(UNPAID)
+  paidAt           DateTime?
+  note             String       @default("")
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+
+  cycle            BillingCycle @relation(fields: [cycleId], references: [id], onDelete: Cascade)
+  unit             Unit         @relation(fields: [unitId], references: [id], onDelete: Cascade)
+
+  @@unique([cycleId, unitId])
+  @@index([cycleId])
+  @@index([unitId])
+}
+
+model Transaction {
+  id            Int             @id @default(autoincrement())
+  date          DateTime        @default(now())
+  year          Int
+  month         Int
+  type          TransactionType
+  scope         FinanceScope    @default(BUILDING)
+  unitLabel     String          @default("Cả tòa")
+  category      String
+  title         String
+  amount        Float
+  paymentMethod String          @default("Chuyển khoản NH")
+  note          String          @default("")
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  @@index([year, month])
+  @@index([scope, type])
+  @@index([category])
+  @@index([unitLabel])
+}
+
+model FixedExpenseTemplate {
+  id            Int                  @id @default(autoincrement())
+  scope         FinanceScope         @default(PERSONAL)
+  groupName     String
+  title         String               @unique
+  defaultAmount Float
+  dueDay        Int                  @default(1)
+  paymentMethod String               @default("Chuyển khoản NH")
+  isActive      Boolean              @default(true)
+  note          String               @default("")
+  createdAt     DateTime             @default(now())
+  updatedAt     DateTime             @updatedAt
+  records       FixedExpenseRecord[]
+}
+
+model FixedExpenseRecord {
+  id            Int                  @id @default(autoincrement())
+  templateId    Int
+  year          Int
+  month         Int
+  amount        Float
+  dueDay        Int                  @default(1)
+  paymentMethod String               @default("Chuyển khoản NH")
+  status        FixedExpenseStatus   @default(PENDING)
+  paidAt        DateTime?
+  note          String               @default("")
+  createdAt     DateTime             @default(now())
+  updatedAt     DateTime             @updatedAt
+
+  template      FixedExpenseTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+
+  @@unique([templateId, year, month])
+  @@index([year, month])
+}
